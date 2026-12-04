@@ -114,6 +114,12 @@ export interface BloodTypeStockDTO {
   isLowStock: boolean;
 }
 
+export interface AllocatedBagRefDTO {
+  bagId: string;
+  bagCode: string;
+  expiresAt: string;
+}
+
 export interface BloodRequestSummaryDTO {
   id: string;
   bloodType: BloodType;
@@ -124,8 +130,32 @@ export interface BloodRequestSummaryDTO {
   facilityName: string | null;
   patientRef: string | null;
   urgency: RequestUrgency;
+  notes: string | null;
   status: RequestStatus;
   createdAt: string;
   fulfilledAt: string | null;
   assignedBagCodes: string[];
+  assignedBags: AllocatedBagRefDTO[];
+}
+
+export interface InventoryBagDTO {
+  bagId: string;
+  bagCode: string;
+  bloodType: BloodType | null;
+  volumeMl: number;
+  status: BagStatus;
+  collectedAt: string;
+  expiresAt: string;
+  isExpired: boolean;
+  requestId: string | null;
+  discardReason: string | null;
+}
+
+export interface InventorySummaryDTO {
+  lowStockThreshold: number;
+  totalAvailableUnits: number;
+  totalReservedUnits: number;
+  byBloodType: BloodTypeStockDTO[];
+  expiringSoonBags: InventoryBagDTO[];
+  expiredPendingSweepCount: number;
 }

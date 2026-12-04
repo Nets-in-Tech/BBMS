@@ -1,17 +1,23 @@
 import type {
   AuthUser,
-  BloodType,
   BagStatus,
+  BloodRequestSummaryDTO,
+  BloodType,
+  CreateBloodRequestInput,
   CreateEmployeeInput,
   CreateScreeningInput,
   DiscardBagInput,
+  DiscardInventoryBagInput,
   EmployeeDTO,
+  InventoryBagDTO,
+  InventorySummaryDTO,
   LabTestEvaluationDTO,
   LogCollectionInput,
   LoginInput,
   NurseDashboardSummaryDTO,
   PendingLabBagDTO,
   PrintableBagLabelDTO,
+  RequestStatus,
   ScreeningEvaluationResult,
   SubmitLabTestInput,
   UpdateEmployeeInput,
@@ -210,5 +216,86 @@ export const labApi = {
       body: JSON.stringify(input),
     });
     return data.bag;
+  },
+};
+
+export const inventoryApi = {
+  async getSummary(): Promise<InventorySummaryDTO> {
+    return apiFetch<InventorySummaryDTO>('/api/inventory/summary');
+  },
+
+  async listBags(filters?: {
+    status?: BagStatus;
+    bloodType?: BloodType;
+    bagCode?: string;
+  }): Promise<InventoryBagDTO[]> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.bloodType) params.set('bloodType', filters.bloodType);
+    if (filters?.bagCode?.trim()) params.set('bagCode', filters.bagCode.trim());
+    const qs = params.toString();
+    const data = await apiFetch<{ bags: InventoryBagDTO[] }>(
+      `/api/inventory/bags${qs ? `?${qs}` : ''}`,
+    );
+    return data.bags;
+  },
+
+  async sweepExpired(): Promise<{ expiredCount: number }> {
+    return apiFetch<{ expiredCount: number }>('/api/inventory/bags/sweep-expired', {
+      method: 'POST',
+    });
+  },
+
+  async discardBag(bagId: string, input: DiscardInventoryBagInput): Promise<InventoryBagDTO> {
+    const data = await apiFetch<{ bag: InventoryBagDTO }>(
+      `/api/inventory/bags/${encodeURIComponent(bagId)}/discard`,
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+    );
+    return data.bag;
+  },
+
+  async listRequests(filters?: {
+    status?: RequestStatus;
+    bagCode?: string;
+  }): Promise<BloodRequestSummaryDTO[]> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.set('status', filters.status);
+    if (filters?.bagCode?.trim()) params.set('bagCode', filters.bagCode.trim());
+    const qs = params.toString();
+    const data = await apiFetch<{ requests: BloodRequestSummaryDTO[] }>(
+      `/api/inventory/requests${qs ? `?${qs}` : ''}`,
+    );
+    return data.requests;
+  },
+
+  async createRequest(input: CreateBloodRequestInput): Promise<BloodRequestSummaryDTO> {
+    const data = await apiFetch<{ request: BloodRequestSummaryDTO }>('/api/inventory/requests', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.request;
+  },
+
+  async fulfillRequest(requestId: string): Promise<BloodRequestSummaryDTO> {
+    const data = await apiFetch<{ request: BloodRequestSummaryDTO }>(
+      `/api/inventory/requests/${encodeURIComponent(requestId)}/fulfill`,
+      {
+        method: 'POST',
+      },
+    );
+    return data.request;
+  },
+
+  async cancelRequest(requestId: string): Promise<BloodRequestSummaryDTO> {
+    const data = await apiFetch<{ request: BloodRequestSummaryDTO }>(
+      `/api/inventory/requests/${encodeURIComponent(requestId)}/cancel`,
+      {
+        method: 'POST',
+      },
+    );
+    return data.request;
   },
 };

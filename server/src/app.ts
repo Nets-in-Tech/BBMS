@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
+import { createInventoryRouter } from './routes/inventoryRoutes.js';
 import { createLabRouter } from './routes/labRoutes.js';
 import { createNurseRouter } from './routes/nurseRoutes.js';
 
@@ -39,6 +40,7 @@ export function createApp(deps?: AppDependencies): express.Express {
   app.use('/api/auth', createAuthRouter(prisma, requireAuth));
   app.use('/api/nurse', createNurseRouter(prisma, requireAuth));
   app.use('/api/lab', createLabRouter(prisma, requireAuth));
+  app.use('/api/inventory', createInventoryRouter(prisma, requireAuth));
   app.use('/api/admin', createAdminRouter(prisma, requireAuth));
 
   app.use(notFoundHandler);

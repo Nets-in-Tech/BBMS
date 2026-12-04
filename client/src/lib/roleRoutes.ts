@@ -5,6 +5,8 @@ export type RoleRoutePath =
   | '/nurse/screen'
   | '/lab'
   | '/inventory'
+  | '/inventory/requests'
+  | '/inventory/bags'
   | '/admin'
   | '/admin/employees';
 
@@ -33,7 +35,11 @@ const ROLE_NAV_ITEMS: Record<EmployeeRole, readonly RoleNavItem[]> = {
     { label: 'New Donor Screening', to: '/nurse/screen' },
   ],
   [EmployeeRole.LAB_TECHNICIAN]: [{ label: 'Pending Lab Queue', to: '/lab' }],
-  [EmployeeRole.INVENTORY_OFFICIAL]: [{ label: 'Stock & Blood Requests', to: '/inventory' }],
+  [EmployeeRole.INVENTORY_OFFICIAL]: [
+    { label: 'Stock & New Request', to: '/inventory' },
+    { label: 'Requests & Handover', to: '/inventory/requests' },
+    { label: 'Bag Inventory & Expiry', to: '/inventory/bags' },
+  ],
   [EmployeeRole.ADMIN]: [
     { label: 'Dashboard Overview', to: '/admin' },
     { label: 'Staff & Employees', to: '/admin/employees' },

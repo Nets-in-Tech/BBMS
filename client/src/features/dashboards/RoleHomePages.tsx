@@ -2,42 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { UserPlus } from 'lucide-react';
 import { GoodDeedBanner } from '../../components/BloodBankGraphics';
 import { AppShell } from '../../components/layout/AppShell';
-import { Badge } from '../../components/ui/Badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '../../components/ui/Card';
 
 /**
  * Role landing views for Phase 3 route verification.
  * Full feature workflows are implemented in Phases 4–7.
  */
-export function InventoryHomePage() {
-  return (
-    <AppShell
-      title="Inventory Official Workspace"
-      subtitle="Monitor blood stock by type, record phone/walk-in requests, and manage FEFO dispatch."
-    >
-      <div className="space-y-6">
-        <GoodDeedBanner
-          title="Connecting Stock to Urgent Care"
-          message="First-Expired, First-Out allocation minimizes waste and keeps safe units ready."
-          metricLabel="Inventory Active"
-        />
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Blood Type Stock & Requests</CardTitle>
-              <Badge tone="crimson">Phase 6 Next</Badge>
-            </div>
-            <CardDescription>
-              Live blood-type counts, request intake, and handover/cancellation tables will appear
-              here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    </AppShell>
-  );
-}
-
 export function AdminHomePage() {
   return (
     <AppShell

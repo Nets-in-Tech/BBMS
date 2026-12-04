@@ -11,10 +11,10 @@ import { EmployeeRole } from '@bloodbank/shared';
 import type { AuthContextValue } from '../context/AuthContext';
 import { LoginPage } from '../features/auth/LoginPage';
 import { AdminEmployeesPage } from '../features/admin/AdminEmployeesPage';
-import {
-  AdminHomePage,
-  InventoryHomePage,
-} from '../features/dashboards/RoleHomePages';
+import { AdminHomePage } from '../features/dashboards/RoleHomePages';
+import { InventoryBagsPage } from '../features/inventory/InventoryBagsPage';
+import { InventoryDashboardPage } from '../features/inventory/InventoryDashboardPage';
+import { InventoryRequestsPage } from '../features/inventory/InventoryRequestsPage';
 import { LabQueuePage } from '../features/lab/LabQueuePage';
 import { LabTestPage } from '../features/lab/LabTestPage';
 import { NurseDashboardPage } from '../features/nurse/NurseDashboardPage';
@@ -94,7 +94,21 @@ const inventoryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/inventory',
   beforeLoad: createRoleGuard(EmployeeRole.INVENTORY_OFFICIAL),
-  component: InventoryHomePage,
+  component: InventoryDashboardPage,
+});
+
+const inventoryRequestsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/inventory/requests',
+  beforeLoad: createRoleGuard(EmployeeRole.INVENTORY_OFFICIAL),
+  component: InventoryRequestsPage,
+});
+
+const inventoryBagsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/inventory/bags',
+  beforeLoad: createRoleGuard(EmployeeRole.INVENTORY_OFFICIAL),
+  component: InventoryBagsPage,
 });
 
 const adminRoute = createRoute({
@@ -119,6 +133,8 @@ const routeTree = rootRoute.addChildren([
   labRoute,
   labTestRoute,
   inventoryRoute,
+  inventoryRequestsRoute,
+  inventoryBagsRoute,
   adminRoute,
   adminEmployeesRoute,
 ]);
