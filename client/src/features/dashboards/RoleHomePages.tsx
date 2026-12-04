@@ -9,35 +9,6 @@ import { Card, CardDescription, CardHeader, CardTitle } from '../../components/u
  * Role landing views for Phase 3 route verification.
  * Full feature workflows are implemented in Phases 4–7.
  */
-export function LabHomePage() {
-  return (
-    <AppShell
-      title="Lab Technician Workspace"
-      subtitle="Verify ABO/Rh blood types and screen collected bags against safety standards."
-    >
-      <div className="space-y-6">
-        <GoodDeedBanner
-          title="Every Test Protects a Patient"
-          message="Laboratory verification guarantees only safe, accurately typed blood enters inventory."
-          metricLabel="Lab Queue Active"
-        />
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Pending Blood Bag Testing</CardTitle>
-              <Badge tone="crimson">Phase 5 Next</Badge>
-            </div>
-            <CardDescription>
-              Barcode lookup, ABO/Rh grouping, and safe release or quarantine controls will appear
-              here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    </AppShell>
-  );
-}
-
 export function InventoryHomePage() {
   return (
     <AppShell

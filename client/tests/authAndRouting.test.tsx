@@ -114,6 +114,9 @@ describe('Phase 3 Auth, Login Validation & Role Routing', () => {
       if (url === '/api/auth/logout') {
         return jsonResponse({ message: 'Logged out successfully' }, 200);
       }
+      if (url.startsWith('/api/lab/bags/pending')) {
+        return jsonResponse({ bags: [] }, 200);
+      }
       return jsonResponse({}, 404);
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -126,7 +129,7 @@ describe('Phase 3 Auth, Login Validation & Role Routing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
     expect(
-      await screen.findByRole('heading', { name: 'Lab Technician Workspace' }),
+      await screen.findByRole('heading', { name: 'Laboratory Testing Queue' }),
     ).toBeInTheDocument();
     expect(history.location.pathname).toBe('/lab');
 

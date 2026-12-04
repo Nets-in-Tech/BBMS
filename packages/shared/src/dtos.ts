@@ -94,6 +94,18 @@ export interface LabTestEvaluationDTO {
   testedAt: string;
 }
 
+export interface PendingLabBagDTO {
+  bagId: string;
+  bagCode: string;
+  donorRef: string;
+  preliminaryBloodType: BloodType | null;
+  volumeMl: number;
+  status: BagStatus;
+  collectedAt: string;
+  expiresAt: string;
+  labTest: LabTestEvaluationDTO | null;
+}
+
 export interface BloodTypeStockDTO {
   bloodType: BloodType;
   availableCount: number;

@@ -14,8 +14,9 @@ import { AdminEmployeesPage } from '../features/admin/AdminEmployeesPage';
 import {
   AdminHomePage,
   InventoryHomePage,
-  LabHomePage,
 } from '../features/dashboards/RoleHomePages';
+import { LabQueuePage } from '../features/lab/LabQueuePage';
+import { LabTestPage } from '../features/lab/LabTestPage';
 import { NurseDashboardPage } from '../features/nurse/NurseDashboardPage';
 import { NurseScreeningPage } from '../features/nurse/NurseScreeningPage';
 import { getRoleHomePath } from '../lib/roleRoutes';
@@ -79,7 +80,14 @@ const labRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/lab',
   beforeLoad: createRoleGuard(EmployeeRole.LAB_TECHNICIAN),
-  component: LabHomePage,
+  component: LabQueuePage,
+});
+
+const labTestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/lab/bags/$bagId/test',
+  beforeLoad: createRoleGuard(EmployeeRole.LAB_TECHNICIAN),
+  component: LabTestPage,
 });
 
 const inventoryRoute = createRoute({
@@ -109,6 +117,7 @@ const routeTree = rootRoute.addChildren([
   nurseRoute,
   nurseScreenRoute,
   labRoute,
+  labTestRoute,
   inventoryRoute,
   adminRoute,
   adminEmployeesRoute,

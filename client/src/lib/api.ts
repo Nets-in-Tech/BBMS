@@ -1,13 +1,19 @@
 import type {
   AuthUser,
+  BloodType,
+  BagStatus,
   CreateEmployeeInput,
   CreateScreeningInput,
+  DiscardBagInput,
   EmployeeDTO,
+  LabTestEvaluationDTO,
   LogCollectionInput,
   LoginInput,
   NurseDashboardSummaryDTO,
+  PendingLabBagDTO,
   PrintableBagLabelDTO,
   ScreeningEvaluationResult,
+  SubmitLabTestInput,
   UpdateEmployeeInput,
 } from '@bloodbank/shared';
 
@@ -161,5 +167,48 @@ export const adminApi = {
       },
     );
     return data.employee;
+  },
+};
+
+export const labApi = {
+  async listPendingBags(bagCode?: string): Promise<PendingLabBagDTO[]> {
+    const query = bagCode && bagCode.trim().length > 0 ? `?bagCode=${encodeURIComponent(bagCode.trim())}` : '';
+    const data = await apiFetch<{ bags: PendingLabBagDTO[] }>(`/api/lab/bags/pending${query}`);
+    return data.bags;
+  },
+
+  async getBag(bagId: string): Promise<PendingLabBagDTO> {
+    const data = await apiFetch<{ bag: PendingLabBagDTO }>(`/api/lab/bags/${encodeURIComponent(bagId)}`);
+    return data.bag;
+  },
+
+  async submitTest(input: SubmitLabTestInput): Promise<LabTestEvaluationDTO> {
+    const data = await apiFetch<{ result: LabTestEvaluationDTO }>('/api/lab/tests', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.result;
+  },
+
+  async releaseBag(bagId: string): Promise<{ bagId: string; bagCode: string; bloodType: BloodType; status: BagStatus }> {
+    const data = await apiFetch<{
+      bag: { bagId: string; bagCode: string; bloodType: BloodType; status: BagStatus };
+    }>(`/api/lab/bags/${encodeURIComponent(bagId)}/release`, {
+      method: 'POST',
+    });
+    return data.bag;
+  },
+
+  async discardBag(
+    bagId: string,
+    input: DiscardBagInput,
+  ): Promise<{ bagId: string; bagCode: string; status: BagStatus; discardReason: string }> {
+    const data = await apiFetch<{
+      bag: { bagId: string; bagCode: string; status: BagStatus; discardReason: string };
+    }>(`/api/lab/bags/${encodeURIComponent(bagId)}/discard`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.bag;
   },
 };
