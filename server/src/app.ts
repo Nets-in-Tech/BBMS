@@ -17,6 +17,22 @@ export interface AppDependencies {
   prisma?: PrismaClient;
 }
 
+function resolveAllowedOrigins(clientOrigin: string): string[] {
+  const origins = clientOrigin
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  for (const envKey of ['VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'] as const) {
+    const host = process.env[envKey]?.trim();
+    if (host) {
+      origins.push(host.startsWith('http') ? host : `https://${host}`);
+    }
+  }
+
+  return origins;
+}
+
 /**
  * Builds the configured Express application with core middleware,
  * public health/login routes, and centralized error handling.
@@ -25,11 +41,13 @@ export function createApp(deps?: AppDependencies): express.Express {
   const env = loadEnv();
   const prisma = deps?.prisma ?? getPrismaClient();
   const requireAuth = createRequireAuth(prisma);
+  const allowedOrigins = resolveAllowedOrigins(env.CLIENT_ORIGIN);
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(
     cors({
-      origin: env.CLIENT_ORIGIN,
+      origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
       credentials: true,
     }),
   );

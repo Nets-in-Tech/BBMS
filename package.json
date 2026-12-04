@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "build": "npm run build --workspace=@bloodbank/shared && npm run build --workspace=@bloodbank/server && npm run build --workspace=@bloodbank/client",
+    "vercel-build": "npm run prisma:generate && npm run build",
     "typecheck": "npm run build --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/server && npm run typecheck --workspace=@bloodbank/client",
     "lint": "eslint .",
     "format": "prettier --write .",

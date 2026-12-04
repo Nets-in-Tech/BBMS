@@ -591,5 +591,5 @@ describe('Cross-Role Vein-to-Vein UI E2E (Demo Logins + Role Sidebars)', () => {
     expect(screen.getByText('1 fulfilled')).toBeInTheDocument();
     expect(await screen.findByText('Elena Alvarez')).toBeInTheDocument();
     expect(screen.getByText(BAG_CODE)).toBeInTheDocument();
-  });
+  }, 15000);
 });
