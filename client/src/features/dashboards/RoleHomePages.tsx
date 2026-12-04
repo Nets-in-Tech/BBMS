@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router';
+import { UserPlus } from 'lucide-react';
 import { GoodDeedBanner } from '../../components/BloodBankGraphics';
 import { AppShell } from '../../components/layout/AppShell';
 import { Badge } from '../../components/ui/Badge';
@@ -7,35 +9,6 @@ import { Card, CardDescription, CardHeader, CardTitle } from '../../components/u
  * Role landing views for Phase 3 route verification.
  * Full feature workflows are implemented in Phases 4–7.
  */
-export function NurseHomePage() {
-  return (
-    <AppShell
-      title="Collection Nurse Workspace"
-      subtitle="Record donor visits, evaluate screening eligibility, and generate barcode bag labels."
-    >
-      <div className="space-y-6">
-        <GoodDeedBanner
-          title="Safe Collections Save Lives"
-          message="Accurate donor screening protects both our donors and every patient receiving a unit."
-          metricLabel="Collection Station Ready"
-        />
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Donor Screening & Bag Collection</CardTitle>
-              <Badge tone="crimson">Phase 4 Next</Badge>
-            </div>
-            <CardDescription>
-              Donor intake, server-evaluated eligibility, and Code128 printable bag labels will
-              appear here.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    </AppShell>
-  );
-}
-
 export function LabHomePage() {
   return (
     <AppShell
@@ -108,14 +81,22 @@ export function AdminHomePage() {
         />
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Operations Summary & Staff Directory</CardTitle>
-              <Badge tone="crimson">Phase 7 Next</Badge>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <CardTitle>Staff & Operations Console</CardTitle>
+                <CardDescription>
+                  Create nurse, lab technician, and inventory accounts in Staff & Employees. Full
+                  audit tables and standards configuration arrive in Phase 7.
+                </CardDescription>
+              </div>
+              <Link
+                to="/admin/employees"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-crimson-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-crimson-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700 dark:bg-rose-600 dark:hover:bg-rose-700"
+              >
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                <span>Manage Staff & Employees</span>
+              </Link>
             </div>
-            <CardDescription>
-              Oversight tables, employee management, and screening/lab standards editors will
-              appear here.
-            </CardDescription>
           </CardHeader>
         </Card>
       </div>

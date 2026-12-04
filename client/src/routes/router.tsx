@@ -10,12 +10,14 @@ import {
 import { EmployeeRole } from '@bloodbank/shared';
 import type { AuthContextValue } from '../context/AuthContext';
 import { LoginPage } from '../features/auth/LoginPage';
+import { AdminEmployeesPage } from '../features/admin/AdminEmployeesPage';
 import {
   AdminHomePage,
   InventoryHomePage,
   LabHomePage,
-  NurseHomePage,
 } from '../features/dashboards/RoleHomePages';
+import { NurseDashboardPage } from '../features/nurse/NurseDashboardPage';
+import { NurseScreeningPage } from '../features/nurse/NurseScreeningPage';
 import { getRoleHomePath } from '../lib/roleRoutes';
 
 export interface RouterContext {
@@ -63,7 +65,14 @@ const nurseRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/nurse',
   beforeLoad: createRoleGuard(EmployeeRole.COLLECTION_NURSE),
-  component: NurseHomePage,
+  component: NurseDashboardPage,
+});
+
+const nurseScreenRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/nurse/screen',
+  beforeLoad: createRoleGuard(EmployeeRole.COLLECTION_NURSE),
+  component: NurseScreeningPage,
 });
 
 const labRoute = createRoute({
@@ -87,13 +96,22 @@ const adminRoute = createRoute({
   component: AdminHomePage,
 });
 
+const adminEmployeesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/employees',
+  beforeLoad: createRoleGuard(EmployeeRole.ADMIN),
+  component: AdminEmployeesPage,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
   nurseRoute,
+  nurseScreenRoute,
   labRoute,
   inventoryRoute,
   adminRoute,
+  adminEmployeesRoute,
 ]);
 
 /**

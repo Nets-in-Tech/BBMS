@@ -43,6 +43,11 @@ export interface AuthUser {
   isActive: boolean;
 }
 
+export interface EmployeeDTO extends AuthUser {
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ScreeningEvaluationResult {
   screeningId: string;
   donorId: string;
@@ -59,6 +64,23 @@ export interface PrintableBagLabelDTO {
   collectedAt: string;
   expiresAt: string;
   status: BagStatus;
+}
+
+export interface NurseCollectionSummaryDTO {
+  bagId: string;
+  bagCode: string;
+  donorRef: string;
+  volumeMl: number;
+  status: BagStatus;
+  collectedAt: string;
+  expiresAt: string;
+}
+
+export interface NurseDashboardSummaryDTO {
+  screeningsToday: number;
+  eligibleToday: number;
+  collectionsToday: number;
+  recentCollections: NurseCollectionSummaryDTO[];
 }
 
 export interface LabTestEvaluationDTO {

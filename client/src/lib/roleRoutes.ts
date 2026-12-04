@@ -1,6 +1,12 @@
 import { EmployeeRole } from '@bloodbank/shared';
 
-export type RoleRoutePath = '/nurse' | '/lab' | '/inventory' | '/admin';
+export type RoleRoutePath =
+  | '/nurse'
+  | '/nurse/screen'
+  | '/lab'
+  | '/inventory'
+  | '/admin'
+  | '/admin/employees';
 
 export interface RoleNavItem {
   label: string;
@@ -22,10 +28,16 @@ export const ROLE_LABELS: Record<EmployeeRole, string> = {
 };
 
 const ROLE_NAV_ITEMS: Record<EmployeeRole, readonly RoleNavItem[]> = {
-  [EmployeeRole.COLLECTION_NURSE]: [{ label: 'Donor Screening & Collection', to: '/nurse' }],
+  [EmployeeRole.COLLECTION_NURSE]: [
+    { label: 'Overview', to: '/nurse' },
+    { label: 'New Donor Screening', to: '/nurse/screen' },
+  ],
   [EmployeeRole.LAB_TECHNICIAN]: [{ label: 'Pending Lab Queue', to: '/lab' }],
   [EmployeeRole.INVENTORY_OFFICIAL]: [{ label: 'Stock & Blood Requests', to: '/inventory' }],
-  [EmployeeRole.ADMIN]: [{ label: 'Admin Oversight', to: '/admin' }],
+  [EmployeeRole.ADMIN]: [
+    { label: 'Dashboard Overview', to: '/admin' },
+    { label: 'Staff & Employees', to: '/admin/employees' },
+  ],
 };
 
 /**

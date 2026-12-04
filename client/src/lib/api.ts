@@ -1,4 +1,15 @@
-import type { AuthUser, LoginInput } from '@bloodbank/shared';
+import type {
+  AuthUser,
+  CreateEmployeeInput,
+  CreateScreeningInput,
+  EmployeeDTO,
+  LogCollectionInput,
+  LoginInput,
+  NurseDashboardSummaryDTO,
+  PrintableBagLabelDTO,
+  ScreeningEvaluationResult,
+  UpdateEmployeeInput,
+} from '@bloodbank/shared';
 
 export interface ApiErrorDetail {
   field: string;
@@ -46,7 +57,14 @@ export async function apiFetch<TResponse>(
   });
 
   const text = await response.text();
-  const parsed: unknown = text ? JSON.parse(text) : undefined;
+  let parsed: unknown;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = undefined;
+    }
+  }
 
   if (!response.ok) {
     const envelope = (parsed ?? {}) as RawErrorEnvelope;
@@ -89,5 +107,59 @@ export const authApi = {
     await apiFetch<{ message: string }>('/api/auth/logout', {
       method: 'POST',
     });
+  },
+};
+
+export const nurseApi = {
+  async getDashboard(): Promise<NurseDashboardSummaryDTO> {
+    return apiFetch<NurseDashboardSummaryDTO>('/api/nurse/dashboard');
+  },
+
+  async createScreening(input: CreateScreeningInput): Promise<ScreeningEvaluationResult> {
+    return apiFetch<ScreeningEvaluationResult>('/api/nurse/screenings', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  async logCollection(input: LogCollectionInput): Promise<PrintableBagLabelDTO> {
+    const data = await apiFetch<{ label: PrintableBagLabelDTO }>('/api/nurse/collections', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.label;
+  },
+
+  async getCollectionLabel(bagId: string): Promise<PrintableBagLabelDTO> {
+    const data = await apiFetch<{ label: PrintableBagLabelDTO }>(
+      `/api/nurse/collections/${encodeURIComponent(bagId)}`,
+    );
+    return data.label;
+  },
+};
+
+export const adminApi = {
+  async listEmployees(): Promise<EmployeeDTO[]> {
+    const data = await apiFetch<{ employees: EmployeeDTO[] }>('/api/admin/employees');
+    return data.employees;
+  },
+
+  async createEmployee(input: CreateEmployeeInput): Promise<EmployeeDTO> {
+    const data = await apiFetch<{ employee: EmployeeDTO }>('/api/admin/employees', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.employee;
+  },
+
+  async updateEmployee(id: string, input: UpdateEmployeeInput): Promise<EmployeeDTO> {
+    const data = await apiFetch<{ employee: EmployeeDTO }>(
+      `/api/admin/employees/${encodeURIComponent(id)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      },
+    );
+    return data.employee;
   },
 };

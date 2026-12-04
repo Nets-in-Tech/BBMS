@@ -72,28 +72,33 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters').max(128),
 });
 
-export const createScreeningSchema = z
-  .object({
-    fullName: trimmedRequiredString(2, 120, 'Donor full name'),
-    phone: trimmedRequiredString(6, 30, 'Phone number'),
-    nationalId: optionalTrimmedString(50),
-    dateOfBirth: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()) && d < new Date(), {
-      message: 'Date of birth must be a valid past date',
-    }),
-    gender: genderSchema,
-    address: optionalTrimmedString(250),
-    preliminaryBloodType: bloodTypeSchema.optional(),
-    weightKg: z.number().min(20, 'Weight must be at least 20 kg').max(300, 'Weight is out of range'),
-    hemoglobin: z
-      .number()
-      .min(4, 'Hemoglobin must be at least 4 g/dL')
-      .max(25, 'Hemoglobin is out of range'),
-    systolicBp: z.number().int().min(50).max(260),
-    diastolicBp: z.number().int().min(30).max(160),
-    pulse: z.number().int().min(30).max(220),
-    temperatureC: z.number().min(33).max(43),
-    questionnairePassed: z.boolean(),
-  })
+export const donorDetailsStepSchema = z.object({
+  fullName: trimmedRequiredString(2, 120, 'Donor full name'),
+  phone: trimmedRequiredString(6, 30, 'Phone number'),
+  nationalId: optionalTrimmedString(50),
+  dateOfBirth: z.coerce.date().refine((d) => !Number.isNaN(d.getTime()) && d < new Date(), {
+    message: 'Date of birth must be a valid past date',
+  }),
+  gender: genderSchema,
+  address: optionalTrimmedString(250),
+  preliminaryBloodType: bloodTypeSchema.optional(),
+});
+
+export const screeningVitalsStepSchema = z.object({
+  weightKg: z.number().min(20, 'Weight must be at least 20 kg').max(300, 'Weight is out of range'),
+  hemoglobin: z
+    .number()
+    .min(4, 'Hemoglobin must be at least 4 g/dL')
+    .max(25, 'Hemoglobin is out of range'),
+  systolicBp: z.number().int().min(50).max(260),
+  diastolicBp: z.number().int().min(30).max(160),
+  pulse: z.number().int().min(30).max(220),
+  temperatureC: z.number().min(33).max(43),
+  questionnairePassed: z.boolean(),
+});
+
+export const createScreeningSchema = donorDetailsStepSchema
+  .merge(screeningVitalsStepSchema)
   .refine((data) => data.systolicBp > data.diastolicBp, {
     message: 'Systolic blood pressure must be greater than diastolic blood pressure',
     path: ['systolicBp'],

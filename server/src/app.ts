@@ -6,8 +6,10 @@ import { loadEnv } from './config/env.js';
 import { getPrismaClient } from './lib/prisma.js';
 import { createRequireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createHealthRouter } from './routes/healthRoutes.js';
+import { createNurseRouter } from './routes/nurseRoutes.js';
 
 export interface AppDependencies {
   prisma?: PrismaClient;
@@ -34,6 +36,8 @@ export function createApp(deps?: AppDependencies): express.Express {
 
   app.use('/api', createHealthRouter(prisma));
   app.use('/api/auth', createAuthRouter(prisma, requireAuth));
+  app.use('/api/nurse', createNurseRouter(prisma, requireAuth));
+  app.use('/api/admin', createAdminRouter(prisma, requireAuth));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
