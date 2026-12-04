@@ -165,7 +165,7 @@ export function NurseDashboardPage() {
         </div>
 
         {selectedLabel ? (
-          <Card>
+          <Card className="print:border-0 print:bg-white print:p-0 print:shadow-none">
             <div className="mb-4 flex justify-end print:hidden">
               <Button variant="outline" onClick={() => setSelectedLabel(null)}>
                 <X className="h-4 w-4" aria-hidden="true" />

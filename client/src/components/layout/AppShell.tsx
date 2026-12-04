@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { LayoutDashboard, LogOut, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, Settings, Users } from 'lucide-react';
 import { EmployeeRole } from '@bloodbank/shared';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -16,6 +16,9 @@ import { Button } from '../ui/Button';
 function NavIcon({ to }: { to: RoleRoutePath }) {
   if (to === '/admin/employees') {
     return <Users className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+  if (to === '/admin/standards') {
+    return <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />;
   }
   return <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />;
 }
@@ -158,7 +161,7 @@ export function AppShell({
         ) : null}
 
         <main id="main-content" className="min-w-0 flex-1">
-          <div className="mb-6">
+          <div className="mb-6 print:hidden">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {title}
             </h1>

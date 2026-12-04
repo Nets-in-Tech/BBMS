@@ -24,15 +24,24 @@
   white-space: nowrap !important;
 }
 
+.printable-bag-label {
+  color-scheme: only light;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
 @media print {
   :root,
   :root.dark {
     color-scheme: light !important;
   }
 
+  html,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

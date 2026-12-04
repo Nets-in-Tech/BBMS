@@ -271,7 +271,7 @@ export function NurseScreeningPage() {
         ) : null}
 
         {bagLabel ? (
-          <Card>
+          <Card className="print:border-0 print:bg-white print:p-0 print:shadow-none">
             <div className="mb-5 print:hidden">
               <Alert tone="success" title="Collection Logged Successfully">
                 Blood unit <span className="font-mono font-semibold">{bagLabel.bagCode}</span> has
