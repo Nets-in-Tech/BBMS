@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Blood Bank Management System</title>
+    <meta name="color-scheme" content="light" />
+    <script>
+      try {
+        var storedTheme = localStorage.getItem('bb_theme');
+        if (storedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute('content', 'dark');
+        }
+      } catch (_err) {
+        // Ignore storage access errors; light theme remains active by default.
+      }
+    </script>
+    <title>VitalDrop — Blood Bank Management System</title>
   </head>
   <body class="bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
     <div id="root"></div>

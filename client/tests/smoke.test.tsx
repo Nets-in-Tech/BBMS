@@ -1,11 +1,33 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { createMemoryHistory } from '@tanstack/react-router';
+import { render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
+import { createAppQueryClient } from '../src/lib/queryClient';
 
-describe('Client Phase 1 Smoke Test', () => {
-  it('renders the Blood Bank Management System shell', () => {
-    render(<App />);
-    expect(screen.getByText('Blood Bank Management System')).toBeInTheDocument();
-    expect(screen.getByText(/O-/)).toBeInTheDocument();
+describe('Client Phase 3 Smoke Test', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+    document.documentElement.classList.remove('dark');
+  });
+
+  it('boots to the VitalDrop login view when unauthenticated', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'Unauthorized' } }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+
+    const history = createMemoryHistory({ initialEntries: ['/'] });
+    render(<App history={history} queryClient={createAppQueryClient()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Staff Sign In' })).toBeInTheDocument();
+    });
+    expect(screen.getByText('VitalDrop')).toBeInTheDocument();
   });
 });

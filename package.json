@@ -8,6 +8,7 @@
     "client"
   ],
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "build": "npm run build --workspace=@bloodbank/shared && npm run build --workspace=@bloodbank/server && npm run build --workspace=@bloodbank/client",
     "typecheck": "npm run build --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/server && npm run typecheck --workspace=@bloodbank/client",
     "lint": "eslint .",

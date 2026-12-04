@@ -1,16 +1,52 @@
-import { BLOOD_TYPE_LABELS, BloodType } from '@bloodbank/shared';
+import { useEffect, useMemo } from 'react';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { RouterProvider, type RouterHistory } from '@tanstack/react-router';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
+import { queryClient as defaultQueryClient } from './lib/queryClient';
+import { createAppRouter } from './routes/router';
 
-export function App() {
-  return (
-    <main className="min-h-screen flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-xl border border-rose-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-xl font-semibold text-crimson-700 dark:text-rose-400">
-          Blood Bank Management System
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Phase 1 workspace initialized. Universal donor reference: {BLOOD_TYPE_LABELS[BloodType.O_NEG]}
-        </p>
+function AuthenticatedRouter({ history }: { history?: RouterHistory }) {
+  const auth = useAuth();
+  const router = useMemo(() => createAppRouter(history), [history]);
+
+  useEffect(() => {
+    if (!auth.isLoading) {
+      void router.invalidate();
+    }
+  }, [auth.isLoading, auth.user, router]);
+
+  if (auth.isLoading) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-screen items-center justify-center bg-stone-50 text-sm font-medium text-slate-600 dark:bg-slate-950 dark:text-slate-300"
+      >
+        Verifying session...
       </div>
-    </main>
+    );
+  }
+
+  return <RouterProvider router={router} context={{ auth }} />;
+}
+
+/**
+ * Root Blood Bank Management System application shell.
+ */
+export function App({
+  history,
+  queryClient = defaultQueryClient,
+}: {
+  history?: RouterHistory;
+  queryClient?: QueryClient;
+}) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <AuthProvider>
+          <AuthenticatedRouter history={history} />
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

@@ -1,0 +1,93 @@
+import type { AuthUser, LoginInput } from '@bloodbank/shared';
+
+export interface ApiErrorDetail {
+  field: string;
+  message: string;
+}
+
+export class ApiError extends Error {
+  public readonly status: number;
+  public readonly code: string;
+  public readonly details?: ApiErrorDetail[];
+
+  constructor(status: number, code: string, message: string, details?: ApiErrorDetail[]) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+interface RawErrorEnvelope {
+  error?: {
+    code?: string;
+    message?: string;
+    details?: ApiErrorDetail[];
+  };
+}
+
+/**
+ * Typed fetch wrapper using httpOnly cookie credentials.
+ */
+export async function apiFetch<TResponse>(
+  path: string,
+  options: RequestInit = {},
+): Promise<TResponse> {
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const response = await fetch(path, {
+    ...options,
+    headers,
+    credentials: 'include',
+  });
+
+  const text = await response.text();
+  const parsed: unknown = text ? JSON.parse(text) : undefined;
+
+  if (!response.ok) {
+    const envelope = (parsed ?? {}) as RawErrorEnvelope;
+    throw new ApiError(
+      response.status,
+      envelope.error?.code ?? 'REQUEST_FAILED',
+      envelope.error?.message ?? `Request failed with status ${response.status}`,
+      envelope.error?.details,
+    );
+  }
+
+  return parsed as TResponse;
+}
+
+export const authApi = {
+  /**
+   * Fetches the authenticated employee or returns null when unauthenticated (401).
+   */
+  async me(): Promise<AuthUser | null> {
+    try {
+      const data = await apiFetch<{ user: AuthUser }>('/api/auth/me');
+      return data.user;
+    } catch (error: unknown) {
+      if (error instanceof ApiError && error.status === 401) {
+        return null;
+      }
+      throw error;
+    }
+  },
+
+  async login(input: LoginInput): Promise<AuthUser> {
+    const data = await apiFetch<{ user: AuthUser }>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+    return data.user;
+  },
+
+  async logout(): Promise<void> {
+    await apiFetch<{ message: string }>('/api/auth/logout', {
+      method: 'POST',
+    });
+  },
+};
