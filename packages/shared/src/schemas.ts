@@ -8,7 +8,7 @@ import {
   RequestStatus,
   RequesterType,
   RequestUrgency,
-} from './enums';
+} from './enums.js';
 
 const employeeRoleValues = [
   EmployeeRole.COLLECTION_NURSE,

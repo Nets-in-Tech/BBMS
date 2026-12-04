@@ -92,6 +92,14 @@ describe('Phase 3 Auth, Login Validation & Role Routing', () => {
     expect(history.location.pathname).toBe('/nurse');
     expect(screen.getByText('Alice Nurse')).toBeInTheDocument();
     expect(screen.getByText('Collection Nurse')).toBeInTheDocument();
+
+    // Nurse menu items render in the sidebar rather than the top navbar
+    const sidebarNav = screen.getByRole('navigation', { name: 'Collection Nurse navigation' });
+    expect(sidebarNav).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'New Donor Screening' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('navigation', { name: 'Workspace navigation' }),
+    ).not.toBeInTheDocument();
   });
 
   it('logs in via /login and redirects to role home, then logs out back to /login', async () => {

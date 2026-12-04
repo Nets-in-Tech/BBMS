@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { LayoutDashboard, LogOut, Settings, Users } from 'lucide-react';
+import {
+  Archive,
+  ClipboardList,
+  ClipboardPlus,
+  FlaskConical,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Users,
+} from 'lucide-react';
 import { EmployeeRole } from '@bloodbank/shared';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -13,18 +22,34 @@ import { BloodDropletLogo, ThemeToggle } from '../BloodBankGraphics';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
+const SIDEBAR_TITLES: Record<EmployeeRole, string> = {
+  [EmployeeRole.ADMIN]: 'Admin Console',
+  [EmployeeRole.COLLECTION_NURSE]: 'Collection Station',
+  [EmployeeRole.LAB_TECHNICIAN]: 'Laboratory Queue',
+  [EmployeeRole.INVENTORY_OFFICIAL]: 'Inventory Control',
+};
+
 function NavIcon({ to }: { to: RoleRoutePath }) {
-  if (to === '/admin/employees') {
-    return <Users className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  switch (to) {
+    case '/admin/employees':
+      return <Users className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case '/admin/standards':
+      return <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case '/nurse/screen':
+      return <ClipboardPlus className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case '/lab':
+      return <FlaskConical className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case '/inventory/requests':
+      return <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    case '/inventory/bags':
+      return <Archive className="h-4 w-4 shrink-0" aria-hidden="true" />;
+    default:
+      return <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />;
   }
-  if (to === '/admin/standards') {
-    return <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />;
-  }
-  return <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />;
 }
 
 /**
- * Authenticated application shell with top bar, optional Admin sidebar navigation,
+ * Authenticated application shell with clean top bar, role-scoped sidebar navigation,
  * user/role badge, Light/Dark theme toggle, and logout action.
  */
 export function AppShell({
@@ -45,7 +70,9 @@ export function AppShell({
 
   const navItems = getRoleNavItems(user.role);
   const homePath = getRoleHomePath(user.role);
-  const hasSidebar = user.role === EmployeeRole.ADMIN;
+  const hasSidebar = navItems.length > 0;
+  const sidebarNavLabel =
+    user.role === EmployeeRole.ADMIN ? 'Admin navigation' : `${ROLE_LABELS[user.role]} navigation`;
 
   const handleLogout = async () => {
     await logout();
@@ -78,29 +105,6 @@ export function AppShell({
                 </span>
               </div>
             </Link>
-
-            {!hasSidebar ? (
-              <nav aria-label="Workspace navigation" className="flex items-center gap-1">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    activeOptions={{ exact: true }}
-                    activeProps={{
-                      className:
-                        'bg-rose-50 text-crimson-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900/60',
-                    }}
-                    inactiveProps={{
-                      className:
-                        'border-transparent text-slate-600 hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
-                    }}
-                    className="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -124,15 +128,15 @@ export function AppShell({
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
         {hasSidebar ? (
           <aside
-            aria-label="Administrator sidebar"
+            aria-label={`${ROLE_LABELS[user.role]} sidebar`}
             className="print:hidden w-full shrink-0 lg:w-64"
           >
             <nav
-              aria-label="Admin navigation"
+              aria-label={sidebarNavLabel}
               className="rounded-xl border border-rose-200/70 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
             >
               <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Admin Console
+                {SIDEBAR_TITLES[user.role]}
               </p>
               <ul className="flex flex-row flex-wrap gap-1 lg:flex-col">
                 {navItems.map((item) => (

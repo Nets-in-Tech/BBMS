@@ -1,4 +1,4 @@
-import { BagStatus } from './enums';
+import { BagStatus } from './enums.js';
 
 /**
  * Allowed BloodBag.status transitions enforced across backend services.

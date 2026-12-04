@@ -8,7 +8,7 @@ import type {
   RequestStatus,
   RequestUrgency,
   RequesterType,
-} from './enums';
+} from './enums.js';
 import type {
   adminLabTestsQuerySchema,
   adminRequestsQuerySchema,
@@ -25,7 +25,7 @@ import type {
   updateEmployeeSchema,
   updateLabTestStandardSchema,
   updateStandardsSchema,
-} from './schemas';
+} from './schemas.js';
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateScreeningInput = z.infer<typeof createScreeningSchema>;
