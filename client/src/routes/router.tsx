@@ -10,8 +10,9 @@ import {
 import { EmployeeRole } from '@bloodbank/shared';
 import type { AuthContextValue } from '../context/AuthContext';
 import { LoginPage } from '../features/auth/LoginPage';
+import { AdminDashboardPage } from '../features/admin/AdminDashboardPage';
 import { AdminEmployeesPage } from '../features/admin/AdminEmployeesPage';
-import { AdminHomePage } from '../features/dashboards/RoleHomePages';
+import { AdminStandardsPage } from '../features/admin/AdminStandardsPage';
 import { InventoryBagsPage } from '../features/inventory/InventoryBagsPage';
 import { InventoryDashboardPage } from '../features/inventory/InventoryDashboardPage';
 import { InventoryRequestsPage } from '../features/inventory/InventoryRequestsPage';
@@ -115,7 +116,7 @@ const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin',
   beforeLoad: createRoleGuard(EmployeeRole.ADMIN),
-  component: AdminHomePage,
+  component: AdminDashboardPage,
 });
 
 const adminEmployeesRoute = createRoute({
@@ -123,6 +124,13 @@ const adminEmployeesRoute = createRoute({
   path: '/admin/employees',
   beforeLoad: createRoleGuard(EmployeeRole.ADMIN),
   component: AdminEmployeesPage,
+});
+
+const adminStandardsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/standards',
+  beforeLoad: createRoleGuard(EmployeeRole.ADMIN),
+  component: AdminStandardsPage,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -137,6 +145,7 @@ const routeTree = rootRoute.addChildren([
   inventoryBagsRoute,
   adminRoute,
   adminEmployeesRoute,
+  adminStandardsRoute,
 ]);
 
 /**

@@ -1,8 +1,13 @@
 import type {
+  AdminBloodRequestRecordDTO,
+  AdminDashboardSummaryDTO,
+  AdminLabTestRecordDTO,
+  AdminScreeningRecordDTO,
   AuthUser,
   BagStatus,
   BloodRequestSummaryDTO,
   BloodType,
+  ClinicalStandardsDTO,
   CreateBloodRequestInput,
   CreateEmployeeInput,
   CreateScreeningInput,
@@ -15,12 +20,14 @@ import type {
   LogCollectionInput,
   LoginInput,
   NurseDashboardSummaryDTO,
+  PaginatedResultDTO,
   PendingLabBagDTO,
   PrintableBagLabelDTO,
   RequestStatus,
   ScreeningEvaluationResult,
   SubmitLabTestInput,
   UpdateEmployeeInput,
+  UpdateStandardsInput,
 } from '@bloodbank/shared';
 
 export interface ApiErrorDetail {
@@ -173,6 +180,76 @@ export const adminApi = {
       },
     );
     return data.employee;
+  },
+
+  async getDashboard(): Promise<AdminDashboardSummaryDTO> {
+    return apiFetch<AdminDashboardSummaryDTO>('/api/admin/dashboard');
+  },
+
+  async listScreenings(params?: {
+    page?: number;
+    pageSize?: number;
+    eligibility?: 'ALL' | 'ELIGIBLE' | 'DEFERRED';
+    search?: string;
+  }): Promise<PaginatedResultDTO<AdminScreeningRecordDTO>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.pageSize) searchParams.set('pageSize', String(params.pageSize));
+    if (params?.eligibility) searchParams.set('eligibility', params.eligibility);
+    if (params?.search?.trim()) searchParams.set('search', params.search.trim());
+    const qs = searchParams.toString();
+    return apiFetch<PaginatedResultDTO<AdminScreeningRecordDTO>>(
+      `/api/admin/screenings${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  async listLabTests(params?: {
+    page?: number;
+    pageSize?: number;
+    safety?: 'ALL' | 'SAFE' | 'CONTAMINATED';
+    bloodType?: BloodType;
+    search?: string;
+  }): Promise<PaginatedResultDTO<AdminLabTestRecordDTO>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.pageSize) searchParams.set('pageSize', String(params.pageSize));
+    if (params?.safety) searchParams.set('safety', params.safety);
+    if (params?.bloodType) searchParams.set('bloodType', params.bloodType);
+    if (params?.search?.trim()) searchParams.set('search', params.search.trim());
+    const qs = searchParams.toString();
+    return apiFetch<PaginatedResultDTO<AdminLabTestRecordDTO>>(
+      `/api/admin/lab-tests${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  async listRequests(params?: {
+    page?: number;
+    pageSize?: number;
+    status?: RequestStatus;
+    bloodType?: BloodType;
+    search?: string;
+  }): Promise<PaginatedResultDTO<AdminBloodRequestRecordDTO>> {
+    const searchParams = new URLSearchParams();
+    if (params?.page) searchParams.set('page', String(params.page));
+    if (params?.pageSize) searchParams.set('pageSize', String(params.pageSize));
+    if (params?.status) searchParams.set('status', params.status);
+    if (params?.bloodType) searchParams.set('bloodType', params.bloodType);
+    if (params?.search?.trim()) searchParams.set('search', params.search.trim());
+    const qs = searchParams.toString();
+    return apiFetch<PaginatedResultDTO<AdminBloodRequestRecordDTO>>(
+      `/api/admin/requests${qs ? `?${qs}` : ''}`,
+    );
+  },
+
+  async getStandards(): Promise<ClinicalStandardsDTO> {
+    return apiFetch<ClinicalStandardsDTO>('/api/admin/standards');
+  },
+
+  async updateStandards(input: UpdateStandardsInput): Promise<ClinicalStandardsDTO> {
+    return apiFetch<ClinicalStandardsDTO>('/api/admin/standards', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    });
   },
 };
 

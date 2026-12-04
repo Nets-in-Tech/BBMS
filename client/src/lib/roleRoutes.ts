@@ -8,7 +8,8 @@ export type RoleRoutePath =
   | '/inventory/requests'
   | '/inventory/bags'
   | '/admin'
-  | '/admin/employees';
+  | '/admin/employees'
+  | '/admin/standards';
 
 export interface RoleNavItem {
   label: string;
@@ -43,6 +44,7 @@ const ROLE_NAV_ITEMS: Record<EmployeeRole, readonly RoleNavItem[]> = {
   [EmployeeRole.ADMIN]: [
     { label: 'Dashboard Overview', to: '/admin' },
     { label: 'Staff & Employees', to: '/admin/employees' },
+    { label: 'Clinical Standards', to: '/admin/standards' },
   ],
 };
 

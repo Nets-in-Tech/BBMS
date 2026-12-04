@@ -5,6 +5,7 @@ import {
   EmployeeRole,
   Gender,
   ReactiveResult,
+  RequestStatus,
   RequesterType,
   RequestUrgency,
 } from './enums';
@@ -43,6 +44,11 @@ const urgencyValues = [
 
 const reactiveResultValues = [ReactiveResult.NON_REACTIVE, ReactiveResult.REACTIVE] as const;
 const binaryResultValues = [BinaryTestResult.NEGATIVE, BinaryTestResult.POSITIVE] as const;
+const requestStatusValues = [
+  RequestStatus.RESERVED,
+  RequestStatus.FULFILLED,
+  RequestStatus.CANCELLED,
+] as const;
 
 const trimmedRequiredString = (min: number, max: number, label: string) =>
   z
@@ -66,6 +72,7 @@ export const requesterTypeSchema = z.enum(requesterTypeValues);
 export const requestUrgencySchema = z.enum(urgencyValues);
 export const reactiveResultSchema = z.enum(reactiveResultValues);
 export const binaryTestResultSchema = z.enum(binaryResultValues);
+export const requestStatusSchema = z.enum(requestStatusValues);
 
 export const loginSchema = z.object({
   username: trimmedRequiredString(3, 50, 'Username'),
@@ -237,4 +244,29 @@ export const updateLabTestStandardSchema = z.object({
 export const updateStandardsSchema = z.object({
   screeningStandard: updateDonorScreeningStandardSchema,
   labStandard: updateLabTestStandardSchema,
+});
+
+const paginationQueryShape = {
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+};
+
+export const adminScreeningsQuerySchema = z.object({
+  ...paginationQueryShape,
+  eligibility: z.enum(['ALL', 'ELIGIBLE', 'DEFERRED']).default('ALL'),
+  search: optionalTrimmedString(100),
+});
+
+export const adminLabTestsQuerySchema = z.object({
+  ...paginationQueryShape,
+  safety: z.enum(['ALL', 'SAFE', 'CONTAMINATED']).default('ALL'),
+  bloodType: bloodTypeSchema.optional(),
+  search: optionalTrimmedString(100),
+});
+
+export const adminRequestsQuerySchema = z.object({
+  ...paginationQueryShape,
+  status: requestStatusSchema.optional(),
+  bloodType: bloodTypeSchema.optional(),
+  search: optionalTrimmedString(100),
 });
