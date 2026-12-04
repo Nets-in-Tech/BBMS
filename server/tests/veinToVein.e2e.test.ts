@@ -13,7 +13,7 @@ import {
   RequesterType,
 } from '@bloodbank/shared';
 import { createApp } from '../src/app.js';
-import { hashPassword } from '../src/utils/password.js';
+import { seedDatabase } from '../src/services/seedService.js';
 
 interface EmployeeRecord {
   id: string;
@@ -105,11 +105,11 @@ interface RequestRecord {
 }
 
 /**
- * Full-relational transactional in-memory Prisma store seeded solely with one Administrator,
- * supporting end-to-end execution of Admin, Nurse, Lab, and Inventory workflows.
+ * Full-relational transactional in-memory Prisma store seeded via seedDatabase(),
+ * supporting end-to-end execution of Demo Login -> Admin -> Nurse -> Lab -> Inventory -> Admin workflows.
  */
-function createVeinToVeinPrisma(initialAdmin: EmployeeRecord): PrismaClient {
-  const employees: EmployeeRecord[] = [initialAdmin];
+function createVeinToVeinPrisma(): PrismaClient {
+  const employees: EmployeeRecord[] = [];
   const donors: DonorRecord[] = [];
   const screenings: ScreeningRecord[] = [];
   const bags: BagRecord[] = [];
@@ -255,6 +255,32 @@ function createVeinToVeinPrisma(initialAdmin: EmployeeRecord): PrismaClient {
           const updated = { ...existing, ...data, updatedAt: new Date() };
           employees[idx] = updated;
           return updated;
+        },
+      ),
+      upsert: vi.fn(
+        async ({
+          where,
+          update,
+          create,
+        }: {
+          where: { username: string };
+          update: Partial<EmployeeRecord>;
+          create: Omit<EmployeeRecord, 'id' | 'createdAt' | 'updatedAt'>;
+        }) => {
+          const existing = employees.find((e) => e.username === where.username);
+          if (existing) {
+            Object.assign(existing, update, { updatedAt: new Date() });
+            return existing;
+          }
+          const now = new Date();
+          const created: EmployeeRecord = {
+            ...create,
+            id: nextUuid('e'),
+            createdAt: now,
+            updatedAt: now,
+          };
+          employees.push(created);
+          return created;
         },
       ),
     },
@@ -471,6 +497,10 @@ function createVeinToVeinPrisma(initialAdmin: EmployeeRecord): PrismaClient {
             : null,
         };
       }),
+      upsert: vi.fn(async ({ create }: { create: Partial<DonorScreeningStandard> }) => {
+        screeningStandard = { ...screeningStandard, ...create, updatedAt: new Date() };
+        return screeningStandard;
+      }),
     },
     labTestStandard: {
       findFirst: vi.fn(async () => ({
@@ -497,6 +527,10 @@ function createVeinToVeinPrisma(initialAdmin: EmployeeRecord): PrismaClient {
             : null,
         };
       }),
+      upsert: vi.fn(async ({ create }: { create: Partial<LabTestStandard> }) => {
+        labStandard = { ...labStandard, ...create, updatedAt: new Date() };
+        return labStandard;
+      }),
     },
   };
 
@@ -507,27 +541,17 @@ function createVeinToVeinPrisma(initialAdmin: EmployeeRecord): PrismaClient {
 }
 
 describe('Phase 8.1 Cross-Role Vein-to-Vein End-to-End Integration', () => {
-  it('completes the full Admin -> Nurse -> Lab -> Inventory -> Admin oversight lifecycle', async () => {
-    const adminPasswordHash = await hashPassword('AdminPass123!');
-    const now = new Date('2026-12-01T00:00:00Z');
-    const prisma = createVeinToVeinPrisma({
-      id: '00000000-0000-4000-8000-000000000001',
-      fullName: 'Chief Administrator',
-      username: 'sysadmin',
-      passwordHash: adminPasswordHash,
-      role: EmployeeRole.ADMIN,
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    });
+  it('completes the full Seeded Demo Accounts -> Admin -> Nurse -> Lab -> Inventory -> Admin oversight lifecycle', async () => {
+    const prisma = createVeinToVeinPrisma();
+    await seedDatabase(prisma);
 
     const app = createApp({ prisma });
 
-    // 1. Admin logs in, updates standards, and provisions Nurse, Lab Tech, and Inventory staff
+    // 1. Admin demo account logs in and configures clinical standards
     const adminAgent = request.agent(app);
     const adminLogin = await adminAgent
       .post('/api/auth/login')
-      .send({ username: 'sysadmin', password: 'AdminPass123!' });
+      .send({ username: 'admin', password: 'ChangeMe123!' });
     expect(adminLogin.status).toBe(200);
 
     const stdGet = await adminAgent.get('/api/admin/standards');
@@ -563,39 +587,13 @@ describe('Phase 8.1 Cross-Role Vein-to-Vein End-to-End Integration', () => {
     expect(stdPut.status).toBe(200);
     expect(stdPut.body.labStandard.defaultShelfLifeDays).toBe(42);
 
-    const staffCredentials = [
-      {
-        fullName: 'Maya Nurse',
-        username: 'maya.nurse',
-        password: 'StaffPassword123!',
-        role: EmployeeRole.COLLECTION_NURSE,
-      },
-      {
-        fullName: 'Leo LabTech',
-        username: 'leo.lab',
-        password: 'StaffPassword123!',
-        role: EmployeeRole.LAB_TECHNICIAN,
-      },
-      {
-        fullName: 'Nora Inventory',
-        username: 'nora.inv',
-        password: 'StaffPassword123!',
-        role: EmployeeRole.INVENTORY_OFFICIAL,
-      },
-    ];
-
-    for (const staff of staffCredentials) {
-      const createdRes = await adminAgent.post('/api/admin/employees').send(staff);
-      expect(createdRes.status).toBe(201);
-    }
-
-    // 2. Nurse logs in, screens donor (eligible), and logs 450 mL collection -> PENDING_TEST bag
+    // 2. Nurse demo account logs in, screens donor (eligible), and logs 450 mL collection -> PENDING_TEST bag
     const nurseAgent = request.agent(app);
     expect(
       (
         await nurseAgent
           .post('/api/auth/login')
-          .send({ username: 'maya.nurse', password: 'StaffPassword123!' })
+          .send({ username: 'nurse.demo', password: 'NurseDemo123!' })
       ).status,
     ).toBe(200);
 
@@ -631,13 +629,13 @@ describe('Phase 8.1 Cross-Role Vein-to-Vein End-to-End Integration', () => {
     const expiresMs = new Date(collectionRes.body.label.expiresAt as string).getTime();
     expect(Math.round((expiresMs - collectedMs) / (24 * 60 * 60 * 1000))).toBe(42);
 
-    // 3. Lab Tech logs in, locates bag in queue, runs non-reactive test, and releases bag to AVAILABLE
+    // 3. Lab Tech demo account logs in, locates bag in queue, runs non-reactive test, and releases bag to AVAILABLE
     const labAgent = request.agent(app);
     expect(
       (
         await labAgent
           .post('/api/auth/login')
-          .send({ username: 'leo.lab', password: 'StaffPassword123!' })
+          .send({ username: 'lab.demo', password: 'LabDemo123!' })
       ).status,
     ).toBe(200);
 
@@ -664,13 +662,13 @@ describe('Phase 8.1 Cross-Role Vein-to-Vein End-to-End Integration', () => {
     expect(releaseRes.status).toBe(200);
     expect(releaseRes.body.bag.status).toBe(BagStatus.AVAILABLE);
 
-    // 4. Inventory Official logs in, verifies stock, reserves unit via FEFO, and marks taken (ISSUED / FULFILLED)
+    // 4. Inventory Official demo account logs in, verifies stock, reserves unit via FEFO, and marks taken (ISSUED / FULFILLED)
     const invAgent = request.agent(app);
     expect(
       (
         await invAgent
           .post('/api/auth/login')
-          .send({ username: 'nora.inv', password: 'StaffPassword123!' })
+          .send({ username: 'inventory.demo', password: 'InventoryDemo123!' })
       ).status,
     ).toBe(200);
 
