@@ -1,0 +1,248 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmployeeRole {
+  COLLECTION_NURSE
+  LAB_TECHNICIAN
+  INVENTORY_OFFICIAL
+  ADMIN
+}
+
+enum BloodType {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+}
+
+enum BagStatus {
+  PENDING_TEST
+  AVAILABLE
+  RESERVED
+  ISSUED
+  CONTAMINATED
+  EXPIRED
+  DISCARDED
+}
+
+enum RequestStatus {
+  RESERVED
+  FULFILLED
+  CANCELLED
+}
+
+enum RequesterType {
+  HOSPITAL
+  INDIVIDUAL
+  CLINIC
+}
+
+enum RequestUrgency {
+  ROUTINE
+  URGENT
+  EMERGENCY
+}
+
+enum ReactiveResult {
+  NON_REACTIVE
+  REACTIVE
+}
+
+enum BinaryTestResult {
+  NEGATIVE
+  POSITIVE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model Employee {
+  id           String       @id @default(uuid())
+  fullName     String       @map("full_name")
+  username     String       @unique
+  passwordHash String       @map("password_hash")
+  role         EmployeeRole
+  isActive     Boolean      @default(true) @map("is_active")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  screeningsPerformed        DonorScreening[]         @relation("ScreenedBy")
+  collectionsLogged          BloodBag[]               @relation("CollectedBy")
+  labTestsPerformed          LabTest[]                @relation("TestedBy")
+  requestsCreated            BloodRequest[]           @relation("RequestCreatedBy")
+  requestsFulfilled          BloodRequest[]           @relation("RequestFulfilledBy")
+  screeningStandardsUpdated  DonorScreeningStandard[] @relation("ScreeningStandardUpdatedBy")
+  labStandardsUpdated        LabTestStandard[]        @relation("LabStandardUpdatedBy")
+
+  @@map("employees")
+}
+
+model Donor {
+  id                   String     @id @default(uuid())
+  fullName             String     @map("full_name")
+  phone                String
+  nationalId           String?    @map("national_id")
+  dateOfBirth          DateTime   @map("date_of_birth")
+  gender               Gender
+  address              String?
+  preliminaryBloodType BloodType? @map("preliminary_blood_type")
+  createdAt            DateTime   @default(now()) @map("created_at")
+
+  screenings DonorScreening[]
+  bloodBags  BloodBag[]
+
+  @@index([phone])
+  @@map("donors")
+}
+
+model DonorScreening {
+  id                  String   @id @default(uuid())
+  donorId             String   @map("donor_id")
+  screenedById        String   @map("screened_by_id")
+  weightKg            Float    @map("weight_kg")
+  hemoglobin          Float
+  systolicBp          Int      @map("systolic_bp")
+  diastolicBp         Int      @map("diastolic_bp")
+  pulse               Int
+  temperatureC        Float    @map("temperature_c")
+  questionnairePassed Boolean  @map("questionnaire_passed")
+  isEligible          Boolean  @map("is_eligible")
+  deferralReasons     String[] @default([]) @map("deferral_reasons")
+  screenedAt          DateTime @default(now()) @map("screened_at")
+
+  donor      Donor     @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  screenedBy Employee  @relation("ScreenedBy", fields: [screenedById], references: [id], onDelete: Restrict)
+  bloodBag   BloodBag?
+
+  @@index([donorId])
+  @@index([screenedById])
+  @@map("donor_screenings")
+}
+
+model BloodBag {
+  id            String     @id @default(uuid())
+  bagCode       String     @unique @map("bag_code")
+  donorId       String     @map("donor_id")
+  screeningId   String     @unique @map("screening_id")
+  collectedById String     @map("collected_by_id")
+  bloodType     BloodType? @map("blood_type")
+  volumeMl      Int        @map("volume_ml")
+  status        BagStatus  @default(PENDING_TEST)
+  collectedAt   DateTime   @default(now()) @map("collected_at")
+  expiresAt     DateTime   @map("expires_at")
+  requestId     String?    @map("request_id")
+  discardReason String?    @map("discard_reason")
+
+  donor       Donor          @relation(fields: [donorId], references: [id], onDelete: Restrict)
+  screening   DonorScreening @relation(fields: [screeningId], references: [id], onDelete: Restrict)
+  collectedBy Employee       @relation("CollectedBy", fields: [collectedById], references: [id], onDelete: Restrict)
+  request     BloodRequest?  @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  labTest     LabTest?
+
+  @@index([status, bloodType, expiresAt])
+  @@index([requestId])
+  @@map("blood_bags")
+}
+
+model LabTest {
+  id                 String           @id @default(uuid())
+  bloodBagId         String           @unique @map("blood_bag_id")
+  testedById         String           @map("tested_by_id")
+  confirmedBloodType BloodType        @map("confirmed_blood_type")
+  hivResult          ReactiveResult   @map("hiv_result")
+  hbvResult          ReactiveResult   @map("hbv_result")
+  hcvResult          ReactiveResult   @map("hcv_result")
+  syphilisResult     ReactiveResult   @map("syphilis_result")
+  malariaResult      BinaryTestResult @map("malaria_result")
+  visualCheckPassed  Boolean          @map("visual_check_passed")
+  isSafe             Boolean          @map("is_safe")
+  problems           String[]         @default([])
+  notes              String?
+  testedAt           DateTime         @default(now()) @map("tested_at")
+
+  bloodBag BloodBag @relation(fields: [bloodBagId], references: [id], onDelete: Restrict)
+  testedBy Employee @relation("TestedBy", fields: [testedById], references: [id], onDelete: Restrict)
+
+  @@index([testedById])
+  @@map("lab_tests")
+}
+
+model BloodRequest {
+  id            String         @id @default(uuid())
+  bloodType     BloodType      @map("blood_type")
+  quantity      Int
+  requesterType RequesterType  @map("requester_type")
+  requesterName String         @map("requester_name")
+  contactPhone  String         @map("contact_phone")
+  facilityName  String?        @map("facility_name")
+  patientRef    String?        @map("patient_ref")
+  urgency       RequestUrgency @default(ROUTINE)
+  notes         String?
+  status        RequestStatus  @default(RESERVED)
+  createdById   String         @map("created_by_id")
+  fulfilledById String?        @map("fulfilled_by_id")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  fulfilledAt   DateTime?      @map("fulfilled_at")
+
+  createdBy   Employee   @relation("RequestCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  fulfilledBy Employee?  @relation("RequestFulfilledBy", fields: [fulfilledById], references: [id], onDelete: Restrict)
+  allocatedBags BloodBag[]
+
+  @@index([status, bloodType])
+  @@index([createdById])
+  @@map("blood_requests")
+}
+
+model DonorScreeningStandard {
+  id                  String    @id @default("default")
+  minAge              Int       @default(18) @map("min_age")
+  maxAge              Int       @default(65) @map("max_age")
+  minWeightKg         Float     @default(50) @map("min_weight_kg")
+  minHemoglobinMale   Float     @default(13.0) @map("min_hemoglobin_male")
+  minHemoglobinFemale Float     @default(12.5) @map("min_hemoglobin_female")
+  minSystolicBp       Int       @default(90) @map("min_systolic_bp")
+  maxSystolicBp       Int       @default(180) @map("max_systolic_bp")
+  minDiastolicBp      Int       @default(60) @map("min_diastolic_bp")
+  maxDiastolicBp      Int       @default(100) @map("max_diastolic_bp")
+  minPulse            Int       @default(50) @map("min_pulse")
+  maxPulse            Int       @default(100) @map("max_pulse")
+  minTempC            Float     @default(36.0) @map("min_temp_c")
+  maxTempC            Float     @default(37.5) @map("max_temp_c")
+  updatedById         String?   @map("updated_by_id")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  updatedBy Employee? @relation("ScreeningStandardUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@map("donor_screening_standards")
+}
+
+model LabTestStandard {
+  id                      String    @id @default("default")
+  requireHivNegative      Boolean   @default(true) @map("require_hiv_negative")
+  requireHbvNegative      Boolean   @default(true) @map("require_hbv_negative")
+  requireHcvNegative      Boolean   @default(true) @map("require_hcv_negative")
+  requireSyphilisNegative Boolean   @default(true) @map("require_syphilis_negative")
+  requireMalariaNegative  Boolean   @default(true) @map("require_malaria_negative")
+  requireVisualPass       Boolean   @default(true) @map("require_visual_pass")
+  defaultShelfLifeDays    Int       @default(35) @map("default_shelf_life_days")
+  lowStockThreshold       Int       @default(5) @map("low_stock_threshold")
+  updatedById             String?   @map("updated_by_id")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  updatedBy Employee? @relation("LabStandardUpdatedBy", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@map("lab_test_standards")
+}

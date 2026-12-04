@@ -1,0 +1,50 @@
+import request from 'supertest';
+import { describe, expect, it, vi } from 'vitest';
+import type { PrismaClient } from '@prisma/client';
+import { EmployeeRole } from '@bloodbank/shared';
+import { createApp } from '../src/index.js';
+import { seedDatabase } from '../prisma/seed.js';
+
+describe('Server Phase 1 Smoke & Seed Idempotency', () => {
+  it('responds 200 on GET /api/health', async () => {
+    const app = createApp();
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok' });
+  });
+
+  it('seeds admin and default standards idempotently via upsert', async () => {
+    const employeeUpsert = vi.fn().mockResolvedValue({
+      id: 'admin-uuid-1',
+      username: 'admin',
+      role: EmployeeRole.ADMIN,
+    });
+    const screeningUpsert = vi.fn().mockResolvedValue({ id: 'default' });
+    const labUpsert = vi.fn().mockResolvedValue({ id: 'default' });
+
+    const mockPrisma = {
+      employee: { upsert: employeeUpsert },
+      donorScreeningStandard: { upsert: screeningUpsert },
+      labTestStandard: { upsert: labUpsert },
+    } as unknown as PrismaClient;
+
+    const first = await seedDatabase(mockPrisma);
+    const second = await seedDatabase(mockPrisma);
+
+    expect(first).toEqual({
+      adminId: 'admin-uuid-1',
+      screeningStandardId: 'default',
+      labStandardId: 'default',
+    });
+    expect(second).toEqual(first);
+    expect(employeeUpsert).toHaveBeenCalledTimes(2);
+    expect(screeningUpsert).toHaveBeenCalledTimes(2);
+    expect(labUpsert).toHaveBeenCalledTimes(2);
+    expect(employeeUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { username: 'admin' },
+        update: {},
+      }),
+    );
+  });
+});

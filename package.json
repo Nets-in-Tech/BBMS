@@ -1,0 +1,31 @@
+{
+  "name": "blood-bank-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@bloodbank/shared && npm run build --workspace=@bloodbank/server && npm run build --workspace=@bloodbank/client",
+    "typecheck": "npm run build --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/shared && npm run typecheck --workspace=@bloodbank/server && npm run typecheck --workspace=@bloodbank/client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build --workspace=@bloodbank/shared && npm run test --workspace=@bloodbank/shared && npm run test --workspace=@bloodbank/server && npm run test --workspace=@bloodbank/client",
+    "prisma:generate": "prisma generate --schema server/prisma/schema.prisma",
+    "prisma:push": "prisma db push --schema server/prisma/schema.prisma",
+    "prisma:seed": "tsx server/prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.1.1"
+  }
+}
