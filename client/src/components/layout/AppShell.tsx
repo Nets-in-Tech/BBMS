@@ -1,15 +1,28 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { LogOut } from 'lucide-react';
+import { LayoutDashboard, LogOut, Users } from 'lucide-react';
+import { EmployeeRole } from '@bloodbank/shared';
 import { useAuth } from '../../context/AuthContext';
-import { ROLE_LABELS, getRoleHomePath, getRoleNavItems } from '../../lib/roleRoutes';
+import {
+  ROLE_LABELS,
+  getRoleHomePath,
+  getRoleNavItems,
+  type RoleRoutePath,
+} from '../../lib/roleRoutes';
 import { BloodDropletLogo, ThemeToggle } from '../BloodBankGraphics';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 
+function NavIcon({ to }: { to: RoleRoutePath }) {
+  if (to === '/admin/employees') {
+    return <Users className="h-4 w-4 shrink-0" aria-hidden="true" />;
+  }
+  return <LayoutDashboard className="h-4 w-4 shrink-0" aria-hidden="true" />;
+}
+
 /**
- * Authenticated application shell with role-scoped navigation, user/role badge,
- * Light/Dark theme toggle, and logout action.
+ * Authenticated application shell with top bar, optional Admin sidebar navigation,
+ * user/role badge, Light/Dark theme toggle, and logout action.
  */
 export function AppShell({
   title,
@@ -29,6 +42,7 @@ export function AppShell({
 
   const navItems = getRoleNavItems(user.role);
   const homePath = getRoleHomePath(user.role);
+  const hasSidebar = user.role === EmployeeRole.ADMIN;
 
   const handleLogout = async () => {
     await logout();
@@ -62,25 +76,28 @@ export function AppShell({
               </div>
             </Link>
 
-            <nav aria-label="Workspace navigation" className="flex items-center gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  activeProps={{
-                    className:
-                      'bg-rose-50 text-crimson-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900/60',
-                  }}
-                  inactiveProps={{
-                    className:
-                      'border-transparent text-slate-600 hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
-                  }}
-                  className="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700"
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            {!hasSidebar ? (
+              <nav aria-label="Workspace navigation" className="flex items-center gap-1">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    activeOptions={{ exact: true }}
+                    activeProps={{
+                      className:
+                        'bg-rose-50 text-crimson-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900/60',
+                    }}
+                    inactiveProps={{
+                      className:
+                        'border-transparent text-slate-600 hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
+                    }}
+                    className="rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -101,17 +118,57 @@ export function AppShell({
         </div>
       </header>
 
-      <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>
-          ) : null}
-        </div>
-        {children}
-      </main>
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row">
+        {hasSidebar ? (
+          <aside
+            aria-label="Administrator sidebar"
+            className="print:hidden w-full shrink-0 lg:w-64"
+          >
+            <nav
+              aria-label="Admin navigation"
+              className="rounded-xl border border-rose-200/70 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Admin Console
+              </p>
+              <ul className="flex flex-row flex-wrap gap-1 lg:flex-col">
+                {navItems.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      activeOptions={{ exact: true }}
+                      activeProps={{
+                        className:
+                          'bg-rose-50 text-crimson-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-900/60',
+                      }}
+                      inactiveProps={{
+                        className:
+                          'border-transparent text-slate-700 hover:bg-stone-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
+                      }}
+                      className="flex min-h-[42px] items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-700"
+                    >
+                      <NavIcon to={item.to} />
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        ) : null}
+
+        <main id="main-content" className="min-w-0 flex-1">
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              {title}
+            </h1>
+            {subtitle ? (
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>
+            ) : null}
+          </div>
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
