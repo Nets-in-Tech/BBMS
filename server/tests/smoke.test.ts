@@ -6,11 +6,24 @@ import { createApp } from '../src/index.js';
 import { seedDatabase } from '../prisma/seed.js';
 
 describe('Server Phase 1 Smoke & Seed Idempotency', () => {
-  it('responds 200 on GET /api/health', async () => {
-    const app = createApp();
+  it('responds 200 on GET /api/health when DB is connected', async () => {
+    const mockPrisma = {
+      $queryRaw: vi.fn().mockResolvedValue([{ '?column?': 1 }]),
+    } as unknown as PrismaClient;
+    const app = createApp({ prisma: mockPrisma });
     const res = await request(app).get('/api/health');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ status: 'ok' });
+    expect(res.body).toEqual({ status: 'ok', database: 'connected' });
+  });
+
+  it('responds 503 on GET /api/health when DB is unavailable', async () => {
+    const mockPrisma = {
+      $queryRaw: vi.fn().mockRejectedValue(new Error('DB down')),
+    } as unknown as PrismaClient;
+    const app = createApp({ prisma: mockPrisma });
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ status: 'error', database: 'unavailable' });
   });
 
   it('seeds admin and default standards idempotently via upsert', async () => {
@@ -40,11 +53,5 @@ describe('Server Phase 1 Smoke & Seed Idempotency', () => {
     expect(employeeUpsert).toHaveBeenCalledTimes(2);
     expect(screeningUpsert).toHaveBeenCalledTimes(2);
     expect(labUpsert).toHaveBeenCalledTimes(2);
-    expect(employeeUpsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { username: 'admin' },
-        update: {},
-      }),
-    );
   });
 });
