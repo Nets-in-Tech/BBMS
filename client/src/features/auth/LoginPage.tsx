@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
-import { loginSchema } from '@bloodbank/shared';
+import { EmployeeRole, loginSchema } from '@bloodbank/shared';
 import {
   BloodDropletLogo,
   LoginDropletArtwork,
@@ -17,6 +17,40 @@ interface LoginFieldErrors {
   username?: string;
   password?: string;
 }
+
+interface DemoEvaluatorAccount {
+  role: EmployeeRole;
+  label: string;
+  username: string;
+  password: string;
+}
+
+const DEMO_EVALUATOR_ACCOUNTS: readonly DemoEvaluatorAccount[] = [
+  {
+    role: EmployeeRole.ADMIN,
+    label: 'Login as Admin',
+    username: 'admin',
+    password: 'ChangeMe123!',
+  },
+  {
+    role: EmployeeRole.COLLECTION_NURSE,
+    label: 'Login as Nurse',
+    username: 'nurse.demo',
+    password: 'NurseDemo123!',
+  },
+  {
+    role: EmployeeRole.LAB_TECHNICIAN,
+    label: 'Login as Lab Tech',
+    username: 'lab.demo',
+    password: 'LabDemo123!',
+  },
+  {
+    role: EmployeeRole.INVENTORY_OFFICIAL,
+    label: 'Login as Inventory Official',
+    username: 'inventory.demo',
+    password: 'InventoryDemo123!',
+  },
+];
 
 function validateField(
   field: 'username' | 'password',
@@ -56,6 +90,7 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeDemoRole, setActiveDemoRole] = useState<EmployeeRole | null>(null);
 
   const handleBlur = (field: 'username' | 'password') => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -120,6 +155,29 @@ export function LoginPage() {
       }
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleDemoLogin = async (account: DemoEvaluatorAccount) => {
+    setServerError(null);
+    setFieldErrors({});
+    setIsSubmitting(true);
+    setActiveDemoRole(account.role);
+    try {
+      const user = await login({
+        username: account.username,
+        password: account.password,
+      });
+      await navigate({ to: getRoleHomePath(user.role) });
+    } catch (error: unknown) {
+      if (error instanceof ApiError) {
+        setServerError(error.message);
+      } else {
+        setServerError('Unable to sign in with the demo account right now.');
+      }
+    } finally {
+      setIsSubmitting(false);
+      setActiveDemoRole(null);
     }
   };
 
@@ -268,10 +326,35 @@ export function LoginPage() {
                   ) : null}
                 </div>
 
-                <Button type="submit" isLoading={isSubmitting} className="w-full">
-                  {isSubmitting ? 'Signing in...' : 'Sign In'}
+                <Button type="submit" isLoading={isSubmitting && !activeDemoRole} className="w-full">
+                  {isSubmitting && !activeDemoRole ? 'Signing in...' : 'Sign In'}
                 </Button>
               </form>
+
+              <div className="mt-6 rounded-xl border border-rose-200/80 bg-stone-50/80 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                  Demo Access (Capstone Evaluators)
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Sign directly into any clinical or oversight workspace with seeded evaluator
+                  accounts.
+                </p>
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {DEMO_EVALUATOR_ACCOUNTS.map((account) => (
+                    <Button
+                      key={account.role}
+                      type="button"
+                      variant="outline"
+                      disabled={isSubmitting}
+                      isLoading={isSubmitting && activeDemoRole === account.role}
+                      onClick={() => void handleDemoLogin(account)}
+                      className="min-h-[40px] w-full text-xs"
+                    >
+                      {account.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
             </section>
           </div>
         </div>

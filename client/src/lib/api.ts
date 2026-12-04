@@ -87,10 +87,14 @@ export async function apiFetch<TResponse>(
 
   if (!response.ok) {
     const envelope = (parsed ?? {}) as RawErrorEnvelope;
+    const fallbackMessage =
+      response.status >= 500
+        ? `Unable to reach the Blood Bank API (HTTP ${response.status}). Make sure the backend server is running.`
+        : `Request failed with status ${response.status}`;
     throw new ApiError(
       response.status,
       envelope.error?.code ?? 'REQUEST_FAILED',
-      envelope.error?.message ?? `Request failed with status ${response.status}`,
+      envelope.error?.message ?? fallbackMessage,
       envelope.error?.details,
     );
   }

@@ -26,12 +26,14 @@ describe('Server Phase 1 Smoke & Seed Idempotency', () => {
     expect(res.body).toEqual({ status: 'error', database: 'unavailable' });
   });
 
-  it('seeds admin and default standards idempotently via upsert', async () => {
-    const employeeUpsert = vi.fn().mockResolvedValue({
-      id: 'admin-uuid-1',
-      username: 'admin',
-      role: EmployeeRole.ADMIN,
-    });
+  it('seeds admin, demo staff, and default standards idempotently via upsert', async () => {
+    const employeeUpsert = vi
+      .fn()
+      .mockImplementation(async ({ where }: { where: { username: string } }) => ({
+        id: `${where.username}-uuid`,
+        username: where.username,
+        role: EmployeeRole.ADMIN,
+      }));
     const screeningUpsert = vi.fn().mockResolvedValue({ id: 'default' });
     const labUpsert = vi.fn().mockResolvedValue({ id: 'default' });
 
@@ -45,12 +47,13 @@ describe('Server Phase 1 Smoke & Seed Idempotency', () => {
     const second = await seedDatabase(mockPrisma);
 
     expect(first).toEqual({
-      adminId: 'admin-uuid-1',
+      adminId: 'admin-uuid',
+      demoEmployeeIds: ['nurse.demo-uuid', 'lab.demo-uuid', 'inventory.demo-uuid'],
       screeningStandardId: 'default',
       labStandardId: 'default',
     });
     expect(second).toEqual(first);
-    expect(employeeUpsert).toHaveBeenCalledTimes(2);
+    expect(employeeUpsert).toHaveBeenCalledTimes(8);
     expect(screeningUpsert).toHaveBeenCalledTimes(2);
     expect(labUpsert).toHaveBeenCalledTimes(2);
   });
